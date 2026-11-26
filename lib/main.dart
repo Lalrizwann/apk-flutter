@@ -5,7 +5,26 @@ import 'pages/daftar_tugas_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: '.env');
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (e) {
+    // Tampilkan pesan, bukan layar kosong, bila .env gagal dimuat.
+    runApp(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              'Gagal memuat file .env.\n'
+              'Salin .env.example menjadi .env lalu isi nilainya.\n\n$e',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+    ));
+    return;
+  }
   runApp(const ChainTodoApp());
 }
 

@@ -1,30 +1,65 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:chaintodo/pages/tambah_tugas_page.dart';
+import 'package:chaintodo/utils/format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:chaintodo/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('singkatAlamat', () {
+    test('memendekkan alamat 42 karakter', () {
+      const a = '0x1234567890abcdef1234567890abcdef12345678';
+      expect(singkatAlamat(a), '0x123456...345678');
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('tidak crash pada string pendek', () {
+      expect(singkatAlamat('0x12'), '0x12');
+    });
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  group('pesanRamah', () {
+    test('saldo gas tidak cukup', () {
+      expect(
+        pesanRamah(Exception('insufficient funds for gas')),
+        contains('Saldo ETH'),
+      );
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('StateError memakai pesannya sendiri', () {
+      expect(pesanRamah(StateError('RPC_URL belum diisi')), 'RPC_URL belum diisi');
+    });
+  });
+
+  group('TambahTugasPage', () {
+    testWidgets('menolak judul kosong', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: TambahTugasPage()));
+      await tester.tap(find.text('Kirim Transaksi'));
+      await tester.pump();
+      expect(find.text('Judul tidak boleh kosong'), findsOneWidget);
+    });
+
+    testWidgets('mengembalikan judul yang sudah di-trim', (tester) async {
+      String? hasil;
+      await tester.pumpWidget(MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: ElevatedButton(
+              onPressed: () async {
+                hasil = await Navigator.of(context).push<String>(
+                  MaterialPageRoute(builder: (_) => const TambahTugasPage()),
+                );
+              },
+              child: const Text('buka'),
+            ),
+          ),
+        ),
+      ));
+
+      await tester.tap(find.text('buka'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '  Belajar  ');
+      await tester.tap(find.text('Kirim Transaksi'));
+      await tester.pumpAndSettle();
+
+      expect(hasil, 'Belajar');
+    });
   });
 }
