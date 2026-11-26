@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:intl/intl.dart';
@@ -79,7 +80,7 @@ class _DaftarTugasPageState extends State<DaftarTugasPage> {
     final navigator = Navigator.of(context, rootNavigator: true);
     final messenger = ScaffoldMessenger.of(context);
 
-    showDialog<void>(
+    unawaited(showDialog<void>(
       context: context,
       barrierDismissible: false,
       useRootNavigator: true,
@@ -93,7 +94,7 @@ class _DaftarTugasPageState extends State<DaftarTugasPage> {
           ]),
         ),
       ),
-    );
+    ));
 
     String? hash;
     Object? galat;

@@ -24,7 +24,8 @@ void main() {
     });
 
     test('StateError memakai pesannya sendiri', () {
-      expect(pesanRamah(StateError('RPC_URL belum diisi')), 'RPC_URL belum diisi');
+      expect(
+          pesanRamah(StateError('RPC_URL belum diisi')), 'RPC_URL belum diisi');
     });
   });
 
