@@ -1,102 +1,103 @@
-# ChainTodo – Aplikasi Flutter Terhubung Blockchain
+# ChainTodo - Aplikasi Flutter Terhubung Blockchain
 
-Mata kuliah Pemrograman Mobile 2 – D4 Teknologi Rekayasa Komputer, Jurusan TIK, Politeknik Negeri Samarinda.
+Aplikasi daftar tugas (to-do list) Flutter yang datanya disimpan di smart contract pada jaringan uji **Sepolia**.
 
-ChainTodo adalah aplikasi to-do list Flutter yang datanya disimpan di smart contract pada testnet **Sepolia**, bukan di server atau database lokal. Setiap tugas menyimpan judul, status selesai, waktu dibuat (`block.timestamp`), dan alamat wallet pembuat.
+Proyek kelompok 6, mata kuliah Pemrograman Mobile 2, D4 Teknologi Rekayasa Komputer, Politeknik Negeri Samarinda.
 
-## Anggota & Pembagian Tugas
+## Alamat Kontrak dan Link Etherscan
 
-| Nama | Tugas |
+| Item | Keterangan |
 |---|---|
-| ISI NAMA 1 | Smart contract + deploy + verifikasi Etherscan |
-| ISI NAMA 2 | UI Flutter |
-| ISI NAMA 3 | Integrasi web3dart, dokumentasi |
-
-## Info Kontrak
-
-- Jaringan: Sepolia (chain ID 11155111)
-- Alamat kontrak: `0xISI_ALAMAT_KONTRAK`
-- Etherscan: https://sepolia.etherscan.io/address/0xISI_ALAMAT_KONTRAK#code
-- Kode kontrak: [`contracts/ChainTodo.sol`](contracts/ChainTodo.sol)
+| Jaringan | Ethereum Sepolia (chain ID `11155111`) |
+| Alamat kontrak | `0xDE4792B909700e36bc1F2c66F7fbe1d6310dAa55` |
+| Link Etherscan | https://sepolia.etherscan.io/address/0xDE4792B909700e36bc1F2c66F7fbe1d6310dAa55 |
 
 ## Versi Paket
 
-| Paket | Versi |
+| Komponen | Versi |
 |---|---|
-| Flutter | ISI hasil `flutter --version` |
-| Dart | ISI hasil `flutter --version` |
-| web3dart | 2.7.3 (ISI bila sudah diupgrade) |
-| http | 1.6.0 |
-| flutter_dotenv | 5.2.1 |
-| intl | 0.19.0 |
+| Flutter | 3.47.0 (stable) |
+| Dart | 3.13.0 |
+| web3dart | ^2.7.3 |
+| http | ^1.2.2 |
+| flutter_dotenv | ^5.1.0 |
+| intl | ^0.19.0 |
 
-## Cara Menjalankan
+Versi paket mengikuti `pubspec.yaml`. Versi persisnya ada di `pubspec.lock`.
 
-1. Pasang Flutter SDK stabil, lalu ambil dependency:
-   ```bash
-   flutter pub get
-   ```
-2. Salin `.env.example` menjadi `.env`, lalu isi:
-   - `RPC_URL` – endpoint Sepolia (Alchemy/Infura, akun gratis)
-   - `CHAIN_ID` – biarkan `11155111`
-   - `CONTRACT_ADDRESS` – alamat kontrak di tabel di atas
-   - `PRIVATE_KEY` – private key akun MetaMask **khusus tugas** (tanpa `0x`)
-3. Pastikan akun itu punya Sepolia ETH dari faucet.
-4. Jalankan:
-   ```bash
-   flutter run                  # emulator / HP Android
-   flutter build apk --release  # hasil: build/app/outputs/flutter-apk/app-release.apk
-   ```
-5. Uji otomatis:
-   ```bash
-   flutter analyze
-   flutter test
-   ```
+## Cara Menjalankan Program
 
-> `.env` terdaftar sebagai asset di `pubspec.yaml`, jadi file itu **harus ada** sebelum `flutter run` atau `flutter build`.
+### 1. Prasyarat
 
-## Fitur
+- Flutter SDK
+- Android SDK (disetujui lisensinya dengan `flutter doctor --android-licenses`)
+- HP Android dengan USB debugging aktif, atau emulator Android
+- Git (jika memakai `git clone`)
 
-Fitur wajib:
-- Daftar tugas dibaca dari kontrak (`jumlahTugas`, `ambilTugas`); tugas selesai dicoret dan dicentang.
-- Formulir tambah tugas yang mengirim transaksi `tambahTugas`.
-- Tombol "Selesai" yang mengirim transaksi `tandaiSelesai` (hanya untuk pembuat tugas).
-- Indikator status transaksi: memproses, berhasil (hash transaksi), gagal (pesan error).
-- Refresh lewat tombol dan tarik-untuk-memuat-ulang.
-- Konfigurasi terpusat di `.env` dan `lib/config/app_config.dart`.
+Cek kesiapan:
 
-Fitur bonus:
-- Filter tugas: semua, belum selesai, selesai, milik saya.
-
-## Struktur Proyek
-
-```
-contracts/ChainTodo.sol          smart contract
-assets/abi/ChainTodo.json        ABI kontrak
-lib/config/app_config.dart       konfigurasi dari .env (hanya Sepolia)
-lib/models/tugas.dart            model data
-lib/services/chain_todo_service.dart   komunikasi web3dart <-> kontrak
-lib/pages/                       halaman daftar & tambah tugas
-lib/utils/                       format alamat, pesan error, filter
-test/                            unit & widget test
+```bash
+flutter doctor -v
 ```
 
-## Keamanan
+### 2. Ambil proyek
 
-- `.env` ada di `.gitignore`; tidak ada private key atau seed phrase di repositori.
-- Hanya testnet Sepolia; aplikasi menolak `CHAIN_ID` selain 11155111.
-- Memakai akun MetaMask khusus tugas, tanpa aset nyata.
-- Tidak ada data pribadi yang disimpan on-chain; form memberi peringatan bahwa data on-chain publik dan permanen.
+```bash
+git clone https://github.com/ronitandu-dev/project-flutter-kel6.git
+cd project-flutter-kel6
+```
 
-Keterbatasan yang diketahui:
-- `.env` ikut dibundel ke dalam APK sebagai asset, sehingga private key di dalamnya bisa diekstrak dari APK. Karena itu hanya akun testnet khusus tugas yang boleh dipakai. Perbaikan yang benar adalah WalletConnect/Reown agar private key tidak berada di aplikasi.
-- Build release masih memakai debug signing key.
+Atau unduh ZIP dari halaman repositori (**Code** > **Download ZIP**), ekstrak, lalu buka foldernya di terminal.
 
-## Sumber Kode yang Diadaptasi
+### 3. Pasang dependensi
 
-ISI dengan data nyata, sebutkan bagian yang spesifik. Contoh format:
+```bash
+flutter pub get
+```
 
-- Kerangka kontrak `ChainTodo.sol`: dari dokumen tugas; penambahan kami: `require(id < daftar.length)` pada `ambilTugas`.
-- Pola `Web3Client`, `DeployedContract`, dan `sendTransaction`: diadaptasi dari video tutorial 4 (ISI bagian/menit), disesuaikan ke Sepolia.
-- Struktur proyek Flutter + kontrak: diadaptasi dari video tutorial 5 (ISI bagian).
-- Bantuan AI (Claude): ISI bagian yang dibantu, misalnya pembacaan data paralel, penanganan dialog transaksi, terjemahan pesan error, filter tugas, dan unit test.
+### 4. Buat berkas `.env`
+
+`.env` berisi rahasia dan tidak ada di repositori. Buat dari contoh yang tersedia.
+
+Windows (PowerShell):
+
+```powershell
+copy .env.example .env
+notepad .env
+```
+
+macOS atau Linux:
+
+```bash
+cp .env.example .env
+```
+
+Isi seperti ini:
+
+```
+RPC_URL=https://URL_ENDPOINT_SEPOLIA_KAMU
+CHAIN_ID=11155111
+CONTRACT_ADDRESS=0xDE4792B909700e36bc1F2c66F7fbe1d6310dAa55
+PRIVATE_KEY=private_key_akun_tugas_tanpa_0x
+```
+
+- `RPC_URL`: endpoint **Ethereum Sepolia** dari Alchemy, Infura, atau GetBlock (akun gratis).
+- `PRIVATE_KEY`: private key akun MetaMask **khusus tugas**, tanpa awalan `0x`. Akun ini harus punya Sepolia ETH dari faucet untuk membayar gas.
+- Jangan pernah meng-commit `.env`.
+
+### 5. Jalankan aplikasi
+
+```bash
+flutter devices
+flutter run
+```
+
+Pilih perangkat Android jika ada beberapa. Build pertama bisa memakan waktu beberapa menit.
+
+### 6. (Opsional) Buat APK
+
+```bash
+flutter build apk --release --target-platform android-arm64
+```
+
+Hasilnya ada di `build/app/outputs/flutter-apk/app-release.apk`. Jika `.env` diubah, jalankan ulang aplikasi atau build ulang APK karena `.env` ikut dikemas.
